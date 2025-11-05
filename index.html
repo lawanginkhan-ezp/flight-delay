@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flight Delay Predictor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-attachment: fixed;
+        }
+        
+        .glass {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
+        }
+        
+        .glass-dark {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+        }
+        
+        .input-glass {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+        }
+        
+        .input-glass::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        
+        .input-glass:focus {
+            background: rgba(255, 255, 255, 0.25);
+            outline: none;
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .input-glass option {
+            background: rgba(102, 126, 234, 0.95);
+            color: white;
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-2xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-5xl font-bold text-white mb-3 drop-shadow-lg">✈️ Flight Delay Predictor</h1>
+            <p class="text-white text-lg opacity-90">Predict if your flight will be delayed</p>
+        </div>
+
+        <!-- Form Card -->
+        <div class="glass rounded-2xl p-8 mb-6">
+            <form id="predictionForm" class="space-y-5">
+                <!-- Month -->
+                <div>
+                    <label class="block text-sm font-semibold text-white mb-2">Month</label>
+                    <select id="month" name="month" required
+                        class="input-glass w-full px-4 py-3 rounded-lg transition-all">
+                        <option value="">Select month</option>
+                        <option value="1">January</option>
+                        <option value="2">February</option>
+                        <option value="3">March</option>
+                        <option value="4">April</option>
+                        <option value="5">May</option>
+                        <option value="6">June</option>
+                        <option value="7">July</option>
+                        <option value="8">August</option>
+                        <option value="9">September</option>
+                        <option value="10">October</option>
+                        <option value="11">November</option>
+                        <option value="12">December</option>
+                    </select>
+                </div>
+
+                <!-- Day of Month -->
+                <div>
+                    <label class="block text-sm font-semibold text-white mb-2">Day of Month</label>
+                    <input type="number" id="dayOfMonth" name="dayOfMonth" min="1" max="31" required
+                        placeholder="1-31"
+                        class="input-glass w-full px-4 py-3 rounded-lg transition-all">
+                </div>
+
+                <!-- Day of Week -->
+                <div>
+                    <label class="block text-sm font-semibold text-white mb-2">Day of Week</label>
+                    <select id="dayOfWeek" name="dayOfWeek" required
+                        class="input-glass w-full px-4 py-3 rounded-lg transition-all">
+                        <option value="">Select day</option>
+                        <option value="1">Monday</option>
+                        <option value="2">Tuesday</option>
+                        <option value="3">Wednesday</option>
+                        <option value="4">Thursday</option>
+                        <option value="5">Friday</option>
+                        <option value="6">Saturday</option>
+                        <option value="7">Sunday</option>
+                    </select>
+                </div>
+
+                <!-- Origin Airport -->
+                <div>
+                    <label class="block text-sm font-semibold text-white mb-2">Origin Airport</label>
+                    <select id="originAirport" name="originAirport" required
+                        class="input-glass w-full px-4 py-3 rounded-lg transition-all">
+                        <option value="">Select origin airport</option>
+                    </select>
+                </div>
+
+                <!-- Destination Airport -->
+                <div>
+                    <label class="block text-sm font-semibold text-white mb-2">Destination Airport</label>
+                    <select id="destAirport" name="destAirport" required
+                        class="input-glass w-full px-4 py-3 rounded-lg transition-all">
+                        <option value="">Select destination airport</option>
+                    </select>
+                </div>
+
+                <!-- Departure Time -->
+                <div>
+                    <label class="block text-sm font-semibold text-white mb-2">Scheduled Departure Time</label>
+                    <input type="time" id="departureTime" name="departureTime" required
+                        class="input-glass w-full px-4 py-3 rounded-lg transition-all">
+                    <p class="text-xs text-white opacity-70 mt-1">Enter the scheduled departure time</p>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit"
+                    class="w-full bg-white bg-opacity-20 text-white py-4 px-6 rounded-lg hover:bg-opacity-30 focus:outline-none focus:ring-2 focus:ring-white focus:ring-opacity-50 transition-all font-semibold text-lg backdrop-blur-sm border border-white border-opacity-30 shadow-lg">
+                    Predict Delay
+                </button>
+            </form>
+        </div>
+
+        <!-- Loading Indicator -->
+        <div id="loading" class="hidden glass rounded-2xl p-8 text-center">
+            <div class="inline-block animate-spin rounded-full h-10 w-10 border-b-2 border-white"></div>
+            <p class="mt-3 text-white font-medium">Analyzing flight data...</p>
+        </div>
+
+        <!-- Result Card -->
+        <div id="result" class="hidden glass rounded-2xl p-8">
+            <div id="resultContent"></div>
+        </div>
+
+        <!-- Error Card -->
+        <div id="error" class="hidden glass-dark rounded-2xl p-6 mb-6 border-red-400">
+            <p class="text-white font-medium" id="errorMessage"></p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5000/api';
+        let airports = [];
+
+        // Load airports on page load
+        async function loadAirports() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/airports`);
+                airports = await response.json();
+                
+                const originSelect = document.getElementById('originAirport');
+                const destSelect = document.getElementById('destAirport');
+                
+                airports.forEach(airport => {
+                    const option = `<option value="${airport.AirportID}">${airport.AirportName} (${airport.City}, ${airport.State})</option>`;
+                    originSelect.innerHTML += option;
+                    destSelect.innerHTML += option;
+                });
+            } catch (error) {
+                showError('Failed to load airports. Please make sure the API server is running.');
+            }
+        }
+
+        // Convert time input (HH:MM) to HHMM format
+        function timeToHHMM(timeString) {
+            const [hours, minutes] = timeString.split(':');
+            return parseInt(hours) * 100 + parseInt(minutes);
+        }
+
+        // Handle form submission
+        document.getElementById('predictionForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // Hide previous results/errors
+            document.getElementById('result').classList.add('hidden');
+            document.getElementById('error').classList.add('hidden');
+            document.getElementById('loading').classList.remove('hidden');
+
+            // Get form data
+            const formData = {
+                Month: parseInt(document.getElementById('month').value),
+                DayofMonth: parseInt(document.getElementById('dayOfMonth').value),
+                DayOfWeek: parseInt(document.getElementById('dayOfWeek').value),
+                OriginAirportID: parseInt(document.getElementById('originAirport').value),
+                DestAirportID: parseInt(document.getElementById('destAirport').value),
+                CRSDepTime: timeToHHMM(document.getElementById('departureTime').value)
+            };
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/predict`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.message || 'Prediction failed');
+                }
+
+                const result = await response.json();
+                displayResult(result, formData);
+            } catch (error) {
+                showError(error.message);
+            } finally {
+                document.getElementById('loading').classList.add('hidden');
+            }
+        });
+
+        // Display prediction result
+        function displayResult(result, formData) {
+            const originAirport = airports.find(a => a.AirportID === formData.OriginAirportID);
+            const destAirport = airports.find(a => a.AirportID === formData.DestAirportID);
+            
+            const delayClass = result.delayed ? 'text-red-300' : 'text-green-300';
+            const delayIcon = result.delayed ? '⚠️' : '✅';
+            const delayText = result.delayed ? 'Likely to be Delayed' : 'On Time';
+            
+            const confidenceColor = {
+                'high': 'bg-white bg-opacity-30 text-white',
+                'medium': 'bg-yellow-400 bg-opacity-30 text-yellow-100',
+                'low': 'bg-gray-400 bg-opacity-30 text-gray-100'
+            }[result.confidence];
+
+            const resultContent = `
+                <div class="text-center mb-6">
+                    <div class="text-7xl mb-4">${delayIcon}</div>
+                    <h2 class="text-4xl font-bold ${delayClass} mb-3 drop-shadow-lg">${delayText}</h2>
+                    <p class="text-white text-xl opacity-90">Delay Probability: ${(result.probability * 100).toFixed(1)}%</p>
+                </div>
+                
+                <div class="border-t border-white border-opacity-20 pt-6 space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-white opacity-80">Confidence:</span>
+                        <span class="px-4 py-2 rounded-full text-sm font-semibold ${confidenceColor} backdrop-blur-sm">
+                            ${result.confidence.toUpperCase()}
+                        </span>
+                    </div>
+                    
+                    <div class="flex justify-between">
+                        <span class="text-white opacity-80">From:</span>
+                        <span class="font-semibold text-white">${originAirport.City}, ${originAirport.State}</span>
+                    </div>
+                    
+                    <div class="flex justify-between">
+                        <span class="text-white opacity-80">To:</span>
+                        <span class="font-semibold text-white">${destAirport.City}, ${destAirport.State}</span>
+                    </div>
+                    
+                    <div class="flex justify-between">
+                        <span class="text-white opacity-80">Departure:</span>
+                        <span class="font-semibold text-white">${formatTime(formData.CRSDepTime)}</span>
+                    </div>
+                </div>
+
+                <button onclick="resetForm()" 
+                    class="w-full mt-6 bg-white bg-opacity-20 text-white py-3 px-4 rounded-lg hover:bg-opacity-30 transition-all font-semibold backdrop-blur-sm border border-white border-opacity-30">
+                    Check Another Flight
+                </button>
+            `;
+
+            document.getElementById('resultContent').innerHTML = resultContent;
+            document.getElementById('result').classList.remove('hidden');
+        }
+
+        // Show error message
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('error').classList.remove('hidden');
+        }
+
+        // Format time from HHMM to HH:MM AM/PM
+        function formatTime(hhmm) {
+            const hours = Math.floor(hhmm / 100);
+            const minutes = hhmm % 100;
+            const ampm = hours >= 12 ? 'PM' : 'AM';
+            const displayHours = hours > 12 ? hours - 12 : (hours === 0 ? 12 : hours);
+            return `${displayHours}:${minutes.toString().padStart(2, '0')} ${ampm}`;
+        }
+
+        // Reset form
+        function resetForm() {
+            document.getElementById('predictionForm').reset();
+            document.getElementById('result').classList.add('hidden');
+            document.getElementById('error').classList.add('hidden');
+        }
+
+        // Initialize
+        loadAirports();
+    </script>
+</body>
+</html>
